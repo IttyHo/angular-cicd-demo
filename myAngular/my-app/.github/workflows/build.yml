@@ -1,0 +1,40 @@
+name: Build Angular App
+
+# מתי ה-Pipeline ירוץ
+on:
+  push:
+    branches: [ main, master , develop ]
+  pull_request:
+    branches: [ main, master ]
+
+# מה ה-Pipeline יעשה
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    # 1. שלב: הורדת הקוד מ-GitHub
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    # 2. שלב: התקנת Node.js
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install node modules
+      run: npm i
+
+    # 3. שלב: התקנת dependencies
+    - name: Install dependencies
+      run: npm ci
+    
+    # 4. שלב: בניית הפרויקט
+    - name: Build Angular app
+      run: npm run build
+    
+    # 5. שלב: הרצת טסטים (אופציונלי)
+    - name: Run tests
+      run: npm run test -- --watch=false --browsers=ChromeHeadless
